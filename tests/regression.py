@@ -76,7 +76,13 @@ def mock_command(argv):
         path = args[-1]
         if path in state["dirs"]:
             d = state["dirs"][path]
-            print(f'{d["uid"]}|{d["gid"]}|{d["mode"]}')
+            mode = d["mode"]
+            if state["os"] == "NetBSD":
+                if "%OLp" in args[1]:
+                    mode = f'{int(mode, 8) & 0o777:o}'
+                else:
+                    mode = f'{0o40000 | int(mode, 8):o}'
+            print(f'{d["uid"]}|{d["gid"]}|{mode}')
         else:
             return subprocess.run(["/usr/bin/stat", *args]).returncode
     elif name == "chmod":
@@ -346,6 +352,19 @@ GROUP_DEL:test_temp
         self.state = s
         self.save()
         self.assertIn("FAIL directory", self.run_script(verify=True, expected=1))
+
+    def test_netbsd_special_bits_and_directory_idempotency(self):
+        lines = []
+        for mode in ("0755", "1777", "2770", "4770", "7777"):
+            path = self.root / ("mode_" + mode)
+            path.mkdir()
+            self.state["dirs"][str(path)] = {"uid": 0, "gid": 0, "mode": mode}
+            lines.append(f"DIR_PERM:{path}:root:root:{mode}")
+        self.save()
+        output = self.run_script("\n".join(lines) + "\n")
+        self.assertIn("Skipped:                    5", output)
+        self.assertFalse(self.load()["calls"])
+        self.assertIn("FAIL=0", self.run_script(verify=True))
 
     def test_root_and_lock_protection(self):
         self.state["root_id"] = 1000

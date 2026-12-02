@@ -80,9 +80,15 @@ valid_shell() {
 
 directory_state() {
     case $OS in
-        NetBSD) stat -f '%u|%g|%OLp' "$1" ;;
+        # L excludes suid/sgid/sticky on NetBSD. Read the complete octal mode.
+        NetBSD) stat -f '%u|%g|%Op' "$1" ;;
         Linux) stat -c '%u|%g|%a' "$1" ;;
-    esac | awk -F'|' 'NF==3 { printf "%s|%s|%04d\n", $1, $2, $3+0 }'
+    esac | awk -F'|' 'NF==3 {
+        mode=$3
+        # Strip octal file-type digits while retaining all four permission digits.
+        if (length(mode)>4) mode=substr(mode,length(mode)-3)
+        printf "%s|%s|%04d\n", $1, $2, mode+0
+    }'
 }
 
 dry_add_member() {
