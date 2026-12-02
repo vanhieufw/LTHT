@@ -49,3 +49,7 @@ group_del() (
             mv "$WORK_DIR/update.db" "$WORK_DIR/groups.db" || return 1
     fi
 )
+
+netbsd_remove_member() {
+    run_command /bin/sh "$BASE_DIR/lib/netbsd_group.sh" "$1" "$2"
+}

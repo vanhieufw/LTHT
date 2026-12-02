@@ -6,6 +6,13 @@ manages local groups, users, home directories and shared-directory permissions.
 The primary target is **NetBSD 10.1**; a separate Linux branch uses shadow-utils.
 Development follows Windows / VS Code → GitHub → SSH → NetBSD.
 
+The [account workflow guide in Vietnamese](docs/ACCOUNT_WORKFLOW_VI.md) covers
+Excel CSV import, group and expiration changes, CSV auditing, and verified home
+backups before deletion. It includes a short demo for the new commands.
+
+- [Hướng dẫn sử dụng LTHT](docs/HUONG_DAN_SU_DUNG_VI.md)
+- [Giải thích lệnh và cú pháp tác vụ](docs/GIAI_THICH_LENH_VI.md)
+
 **Installed lab (2 December 2026):** the source is published on GitHub `main`
 and installed at `/home/nguyenvanhieu/LTHT`, with a root-controlled runtime
 checkout at `/root/projects/LTHT`. A real NetBSD run completed 21 tasks and
@@ -104,8 +111,9 @@ not use `eval` or source the input.
 | `GROUP_ADD` | group, optional GID | `GROUP_ADD:ltht_dev:24010` |
 | `GROUP_DEL` | group | `GROUP_DEL:ltht_temp` |
 | `USER_ADD` | user, password, primary group, secondary groups, home, shell | `USER_ADD:ltht_hieu:Demo-2026!:ltht_dev:ltht_qa;ltht_audit:/home/ltht_hieu:/bin/sh` |
+| `USER_PROVISION` | user, full name, primary group, secondary groups, home, shell | `USER_PROVISION:ltht_mai:Nguyễn Thị Mai:ltht_dev:ltht_qa:/home/ltht_mai:/bin/sh` |
 | `USER_MOD` | user, action, value | `USER_MOD:ltht_hieu:ADD_GROUP:ltht_audit` |
-| `USER_DEL` | user, remove home (`yes`/`no`) | `USER_DEL:ltht_old:yes` |
+| `USER_DEL` | user, remove home (`yes`/`no`), optional backup directory with `yes` | `USER_DEL:ltht_old:yes:/var/backups/ltht` |
 | `DIR_PERM` | path, owner, group, octal mode | `DIR_PERM:/srv/ltht/team:ltht_hieu:ltht_dev:2770` |
 
 Supported modifications:
@@ -115,8 +123,18 @@ USER_MOD:ltht_hieu:LOCK:-
 USER_MOD:ltht_hieu:UNLOCK:-
 USER_MOD:ltht_hieu:SHELL:/bin/sh
 USER_MOD:ltht_hieu:ADD_GROUP:ltht_qa
+USER_MOD:ltht_hieu:PRIMARY_GROUP:ltht_qa
+USER_MOD:ltht_hieu:REMOVE_GROUP:ltht_dev
+USER_MOD:ltht_hieu:EXPIRE:2030-06-01
 USER_MOD:ltht_hieu:PASSWORD:Another-Demo-2026!
 ```
+
+The `EXPIRE` action uses a UTC date or `-` to clear it. Change a user's primary
+group before removing access to that group. A `REMOVE_GROUP` action removes an
+explicit supplementary membership only. NetBSD uses `flock` for this change and
+Linux uses `gpasswd`. `USER_PROVISION` creates an account with no usable password
+hash and expects a full name of up to 128 UTF-8 bytes. Use `passwd` to enable an
+individual account without putting the new password in the roster.
 
 `PASSWORD` is an optional extension. For `LOCK` and `UNLOCK`, keep the fourth
 field: it must be empty or `-`. Group names and user names match
@@ -125,6 +143,8 @@ names remain case-sensitive. GIDs are 1..2147483647; blank or `-` selects the
 platform allocator. Modes contain three or four octal digits; `770` and `0770`
 are equivalent. Names and ranges are deliberately restricted for portability;
 the OS may impose additional constraints.
+For example, NetBSD 10.1 allows at most 16 bytes for a new login name. The task
+runner checks the target's login-name limit during input validation.
 
 Use `;` for several secondary groups with either separator. With colon fields,
 `,` is also accepted inside the secondary-group field. In comma-separated

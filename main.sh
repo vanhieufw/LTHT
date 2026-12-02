@@ -36,9 +36,11 @@ BASE_DIR=$(CDPATH= cd -P "$(dirname "$0")" && pwd) || exit 2
 . "$BASE_DIR/lib/group_ops.sh"
 . "$BASE_DIR/lib/user_ops.sh"
 . "$BASE_DIR/lib/perm_ops.sh"
+. "$BASE_DIR/lib/home_backup.sh"
 
 OS=$(uname -s)
 case $OS in NetBSD|Linux) ;; *) printf 'Unsupported OS: %s\n' "$OS" >&2; exit 2 ;; esac
+LOGIN_NAME_LIMIT=$(login_name_limit "$OS")
 require_commands awk sed tr getent groupadd groupdel useradd usermod userdel pgrep stat mktemp || exit 2
 case $OS in NetBSD) require_commands pwhash ;; Linux) require_commands chpasswd ;; esac || exit 2
 
@@ -55,7 +57,7 @@ cleanup() {
     if [ "$SHOW_SUMMARY" = 1 ]; then summary_report; fi
     if [ -n "$WORK_DIR" ] && [ -d "$WORK_DIR" ]; then
         rm -f "$WORK_DIR/tasks.db" "$WORK_DIR/parser.err" "$WORK_DIR/groups.db" \
-            "$WORK_DIR/users.db" "$WORK_DIR/update.db" "$WORK_DIR/check.db" \
+            "$WORK_DIR/users.db" "$WORK_DIR/homes.db" "$WORK_DIR/update.db" "$WORK_DIR/check.db" \
             "$WORK_DIR/command.out" "$WORK_DIR/secret.out"
         rmdir "$WORK_DIR" 2>/dev/null || :
     fi
@@ -97,8 +99,9 @@ while IFS='|' read -r LINE OP A B C D E F; do
         GROUP_ADD) group_add "$A" "$B" ;;
         GROUP_DEL) group_del "$A" ;;
         USER_ADD) user_add "$A" "$B" "$C" "$D" "$E" "$F" ;;
-        USER_MOD) user_mod "$A" "$B" "$C" ;;
-        USER_DEL) user_del "$A" "$B" ;;
+        USER_PROVISION) user_add "$A" '' "$C" "$D" "$E" "$F" "$B" ;;
+        USER_MOD) user_mod "$A" "$B" "$C" "$D" ;;
+        USER_DEL) user_del "$A" "$B" "$C" ;;
         DIR_PERM) dir_perm "$A" "$B" "$C" "$D" ;;
     esac
     RESULT=$?
