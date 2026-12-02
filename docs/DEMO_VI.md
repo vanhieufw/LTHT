@@ -1,5 +1,34 @@
 # Checklist triển khai và kịch bản demo
 
+## Trạng thái đã cài trên VM của bạn
+
+Ngày 02/12/2026, dự án đã được commit/push lên GitHub `main` và clone vào:
+
+- Bản mã nguồn của tài khoản thường: `/home/nguyenvanhieu/LTHT`.
+- Bản chạy được root kiểm soát: `/root/projects/LTHT`.
+- Snapshot trước khi cài: `LTHT-before-install-20261202`.
+
+Đã chạy thật trên NetBSD 10.1: 22 task, 21 thành công, 1 SKIP, 0 lỗi. Hậu kiểm
+sau sửa cách đọc special bits của `stat`: **45 PASS, 0 FAIL, 5 SKIP**. Các mục
+SKIP không xác thực mật khẩu. Không có password đăng nhập VM trong repository.
+
+Để vào xem mã và kiểm tra kết quả hiện tại:
+
+```sh
+ssh -p 2222 nguyenvanhieu@127.0.0.1
+cd /home/nguyenvanhieu/LTHT
+ls
+su -
+cd /root/projects/LTHT
+sh tests/verify.sh -f examples/sample_tasks.conf
+tail -n 30 logs/execution.log
+```
+
+Nhập password khi SSH và `su` hỏi; không ghi password vào câu lệnh. Các bước
+clone/chuẩn bị bên dưới là hướng dẫn tái lập trên VM sạch, không cần làm lại
+để xem bản đã cài. Không replay nguyên sample trên trạng thái hiện tại vì
+`/home/ltht_keep` được giữ lại có chủ đích; có thể chạy hậu kiểm nhiều lần.
+
 ## 1. Đọc đúng hai ảnh hiện tại
 
 Ảnh danh sách lớp xác nhận đề tài quản lý user/group; ảnh không có định dạng
@@ -36,8 +65,9 @@ git branch -M main
 git push -u origin main
 ```
 
-Repo ban đầu được kiểm tra là trống. Bản bàn giao này chưa tự tạo commit hay
-push. Nếu Git yêu cầu danh tính, dùng tên/email thật của mình; nếu GitHub yêu cầu
+Repo ban đầu được kiểm tra là trống; hiện dự án đã được commit và push lên
+`main`. Các lệnh trên mô tả quy trình commit/push cho những lần sửa tiếp theo.
+Nếu Git yêu cầu danh tính, dùng tên/email thật của mình; nếu GitHub yêu cầu
 đăng nhập, hoàn tất luồng đăng nhập của Git trên Windows. Không đưa token vào
 mã nguồn hoặc URL remote. `git add --renormalize .` xử lý các tệp đã tracked;
 `git add .` đưa các tệp mới vào index theo `.gitattributes`.

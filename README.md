@@ -6,6 +6,13 @@ manages local groups, users, home directories and shared-directory permissions.
 The primary target is **NetBSD 10.1**; a separate Linux branch uses shadow-utils.
 Development follows Windows / VS Code → GitHub → SSH → NetBSD.
 
+**Installed lab (2 December 2026):** the source is published on GitHub `main`
+and installed at `/home/nguyenvanhieu/LTHT`, with a root-controlled runtime
+checkout at `/root/projects/LTHT`. A real NetBSD run completed 21 tasks and
+skipped one, with zero failures. Final verification returned **45 PASS, 0 FAIL,
+5 SKIP**. See [the validation record](docs/VALIDATION.md) and
+[the installed-VM commands](docs/DEMO_VI.md).
+
 ## Project overview and learning outcomes
 
 | Outcome | Proposed evidence in this project |
