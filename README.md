@@ -10,8 +10,8 @@ The [account workflow guide in Vietnamese](docs/ACCOUNT_WORKFLOW_VI.md) covers
 Excel CSV import, group and expiration changes, CSV auditing, and verified home
 backups before deletion. It includes a short demo for the new commands.
 
-- [Hướng dẫn sử dụng LTHT](docs/HUONG_DAN_SU_DUNG_VI.md)
-- [Giải thích lệnh và cú pháp tác vụ](docs/GIAI_THICH_LENH_VI.md)
+- English — [User guide](docs/USER_GUIDE_EN.md) and [Command and task reference](docs/COMMAND_REFERENCE_EN.md)
+- Tiếng Việt — [Hướng dẫn sử dụng](docs/HUONG_DAN_SU_DUNG_VI.md) và [Giải thích lệnh và cú pháp tác vụ](docs/GIAI_THICH_LENH_VI.md)
 
 **Installed lab (2 December 2026):** the source is published on GitHub `main`
 and installed at `/home/nguyenvanhieu/LTHT`, with a root-controlled runtime
