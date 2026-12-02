@@ -1,0 +1,17 @@
+logs/*
+!logs/.gitkeep
+*.log
+*.lock
+*.pid
+*.tmp
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+Desktop.ini
+.vscode/
+.idea/
+__pycache__/
+*.pyc
+dist/
